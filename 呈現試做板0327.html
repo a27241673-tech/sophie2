@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>閱讀學習平台 UI 原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E0DAD0;
+    --text-primary: #1A1714;
+    --text-secondary: #6B6459;
+    --text-muted: #9E9589;
+    --accent: #C4532A;
+    --accent-light: #F2E8E2;
+    --accent2: #3D6B5E;
+    --accent2-light: #E4EEEB;
+    --accent3: #5559A8;
+    --accent3-light: #EEEFFE;
+    --highlight-yellow: #FFF176;
+    --highlight-blue: #B3E5FC;
+    --highlight-green: #C8E6C9;
+    --sidebar-w: 160px;
+    --right-panel-w: 320px;
+    --right-rail-w: 50px;
+    --header-h: 56px;
+    --font-body: 'Noto Sans TC', sans-serif;
+    --font-serif: 'Noto Serif TC', serif;
+    --font-mono: 'Space Mono', monospace;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --transition: 0.26s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"] {
+    --bg:#141210;--surface:#1E1C19;--surface2:#252220;--border:#333028;
+    --text-primary:#F0EDE6;--text-secondary:#A09789;--text-muted:#6B6459;
+    --accent:#E07050;--accent-light:#2A1E18;--accent2:#5A9E8C;--accent2-light:#152420;
+    --accent3:#7B80D4;--accent3-light:#1A1B35;
+  }
+  [data-theme="eye"] {
+    --bg:#F0F4EC;--surface:#F8FAF5;--surface2:#E8EDE3;--border:#CDD5C5;
+    --text-primary:#1A2018;--text-secondary:#5A6455;--text-muted:#8A9485;
+    --accent:#4A7A60;--accent-light:#E2EEE8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary);height:100vh;display:flex;flex-direction:column;overflow:hidden;transition:background var(--transition),color var(--transition);}
+
+  /* HEADER */
+  header{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:100;flex-shrink:0;}
+  .header-left{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .back-btn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text-secondary);font-size:13px;cursor:pointer;white-space:nowrap;transition:all var(--transition);font-family:var(--font-body);}
+  .back-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent);}
+  .course-title{font-size:13px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .course-title strong{color:var(--text-primary);font-weight:600;}
+  .header-center{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 24px;}
+  .progress-label{font-size:11px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:.03em;}
+  .progress-bar-wrap{width:100%;max-width:360px;height:5px;background:var(--surface2);border-radius:99px;overflow:visible;border:1px solid var(--border);}
+  .progress-bar-fill{height:100%;width:30%;background:linear-gradient(90deg,var(--accent) 0%,#E07850 100%);border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);position:relative;}
+  .progress-bar-fill::after{content:'';position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:8px;height:8px;background:var(--accent);border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 2px var(--accent);}
+  .header-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+  .icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all var(--transition);}
+  .icon-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent);}
+  .icon-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .divider-v{width:1px;height:20px;background:var(--border);margin:0 2px;}
+
+  /* LAYOUT */
+  .main-layout{display:flex;flex:1;overflow:hidden;}
+
+  /* LEFT SIDEBAR — 1/3 smaller */
+  .left-sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:width var(--transition),opacity var(--transition);}
+  .left-sidebar.collapsed{width:0;opacity:0;pointer-events:none;}
+  .sidebar-header{padding:10px 12px 8px;font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);font-family:var(--font-mono);}
+  .toc-list{flex:1;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+  .toc-item{display:flex;align-items:flex-start;gap:5px;padding:7px 10px;font-size:11px;color:var(--text-secondary);cursor:pointer;transition:all var(--transition);border-left:2px solid transparent;line-height:1.4;}
+  .toc-item:hover{background:var(--surface2);color:var(--text-primary);}
+  .toc-item.active{background:var(--accent-light);color:var(--accent);border-left-color:var(--accent);font-weight:500;}
+  .toc-item.done{color:var(--accent2);}
+  .toc-item .status{font-size:10px;flex-shrink:0;margin-top:1px;}
+  .toc-sub{padding-left:20px;font-size:10px;}
+
+  /* CONTENT */
+  .content-area{flex:1;overflow-y:auto;padding:40px 0;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+  .article-wrap{max-width:680px;margin:0 auto;padding:0 40px;animation:fadeIn .4s ease;}
+  .article-meta{display:flex;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+  .tag{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-family:var(--font-mono);}
+  .tag-chapter{background:var(--accent-light);color:var(--accent);}
+  .tag-reading{background:var(--accent2-light);color:var(--accent2);}
+  .read-time{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-left:auto;}
+  .article-title{font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--text-primary);line-height:1.4;margin-bottom:8px;letter-spacing:-.01em;}
+  .article-subtitle{font-size:16px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;font-style:italic;}
+  .article-divider{border:none;border-top:1px solid var(--border);margin:28px 0;}
+  .article-body{font-family:var(--font-serif);font-size:17px;line-height:1.75;color:var(--text-primary);}
+  .article-body p{margin-bottom:20px;}
+  .article-body h2{font-size:20px;font-weight:700;margin:36px 0 14px;color:var(--text-primary);font-family:var(--font-serif);letter-spacing:-.01em;}
+  .hl-yellow{background:var(--highlight-yellow);border-radius:3px;padding:1px 2px;}
+  .hl-blue{background:var(--highlight-blue);border-radius:3px;padding:1px 2px;}
+  .hl-green{background:var(--highlight-green);border-radius:3px;padding:1px 2px;}
+  .tooltip-wrap{position:relative;display:inline;}
+  .tooltip-popup{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;font-family:var(--font-body);white-space:normal;z-index:500;box-shadow:var(--shadow-lg);pointer-events:none;max-width:240px;line-height:1.5;}
+  .tooltip-popup::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--text-primary);}
+  .tooltip-trigger{cursor:pointer;border-bottom:2px dashed var(--accent2);}
+  .tooltip-trigger:hover+.tooltip-popup,.tooltip-trigger:focus+.tooltip-popup{display:block;}
+  .media-embed{margin:28px 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--surface2);}
+  .media-embed img{width:100%;display:block;}
+  .media-caption{padding:10px 14px;font-size:12px;color:var(--text-muted);font-family:var(--font-body);font-style:italic;}
+
+  /* INLINE QUIZ */
+  .quiz-card{margin:32px 0;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .quiz-header{background:var(--accent);padding:10px 16px;display:flex;align-items:center;gap:8px;color:#fff;font-size:12px;font-weight:600;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;}
+  .quiz-body{padding:20px;}
+  .quiz-question{font-size:15px;font-weight:600;margin-bottom:16px;line-height:1.5;color:var(--text-primary);font-family:var(--font-body);}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;}
+  .quiz-option{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:14px;font-family:var(--font-body);color:var(--text-primary);transition:all var(--transition);background:var(--surface2);}
+  .quiz-option:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .quiz-option.selected{border-color:#e53935;background:#ffebee;color:#c62828;}
+  .quiz-option.correct{border-color:var(--accent2);background:var(--accent2-light);color:var(--accent2);}
+  .quiz-option .opt-label{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:var(--font-mono);}
+
+  /* RIGHT ZONE */
+  .right-zone{display:flex;flex-shrink:0;}
+
+  /* Drawer */
+  .right-drawer{width:0;overflow:hidden;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:width var(--transition);flex-shrink:0;}
+  .right-drawer.open{width:var(--right-panel-w);}
+  .drawer-inner{width:var(--right-panel-w);flex-shrink:0;display:flex;flex-direction:column;height:100%;overflow:hidden;}
+  .drawer-header{padding:13px 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .drawer-title{font-size:12px;font-weight:600;color:var(--text-primary);flex:1;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;}
+  .drawer-close{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all var(--transition);}
+  .drawer-close:hover{background:var(--accent-light);color:var(--accent);}
+  .drawer-panel{flex:1;overflow-y:auto;padding:14px;display:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+  .drawer-panel.active{display:block;animation:slideIn .22s ease;}
+
+  /* Rail */
+  .right-rail{width:var(--right-rail-w);background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;flex-shrink:0;}
+  .rail-btn{width:38px;height:44px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text-muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;transition:all var(--transition);position:relative;gap:2px;}
+  .rail-btn:hover{background:var(--surface2);color:var(--text-primary);border-color:var(--border);}
+  .rail-btn.active{background:var(--accent-light);color:var(--accent);border-color:var(--accent);}
+  .rail-btn.active-quiz{background:var(--accent3-light);color:var(--accent3);border-color:var(--accent3);}
+  .rail-badge{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:1.5px solid var(--surface);}
+  .rail-label{font-size:8px;font-family:var(--font-mono);letter-spacing:.04em;text-transform:uppercase;line-height:1;}
+  .rail-divider{width:22px;height:1px;background:var(--border);margin:5px 0;}
+
+  /* Notes */
+  .note-item{padding:11px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);margin-bottom:10px;font-size:13px;line-height:1.5;}
+  .note-ref{font-size:11px;color:var(--text-muted);margin-bottom:5px;font-family:var(--font-mono);display:flex;align-items:center;gap:6px;}
+  .note-ref .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .note-content{color:var(--text-primary);font-family:var(--font-body);}
+  .add-note-area{margin-top:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .add-note-area textarea{width:100%;padding:10px 12px;background:var(--surface);color:var(--text-primary);font-family:var(--font-body);font-size:13px;border:none;resize:none;outline:none;height:80px;line-height:1.5;}
+  .add-note-area textarea::placeholder{color:var(--text-muted);}
+  .add-note-footer{padding:7px 10px;background:var(--surface2);display:flex;align-items:center;gap:6px;border-top:1px solid var(--border);}
+  .color-dot{width:15px;height:15px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+  .color-dot:hover,.color-dot.active{border-color:var(--text-primary);transform:scale(1.15);}
+  .save-note-btn{margin-left:auto;padding:5px 12px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-mono);transition:all var(--transition);}
+  .save-note-btn:hover{opacity:.85;}
+
+  /* Discussion */
+  .discussion-item{margin-bottom:12px;padding:11px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);}
+  .disc-header{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .disc-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-mono);flex-shrink:0;}
+  .disc-name{font-size:13px;font-weight:600;}
+  .disc-time{font-size:10px;color:var(--text-muted);margin-left:auto;font-family:var(--font-mono);}
+  .disc-text{font-size:13px;line-height:1.5;color:var(--text-primary);}
+
+  /* TOTAL QUIZ */
+  .tquiz-intro{background:var(--accent3-light);border:1px solid var(--accent3);border-radius:9px;padding:13px;margin-bottom:16px;color:var(--accent3);font-size:12px;line-height:1.5;}
+  .tquiz-intro strong{display:block;font-size:13px;margin-bottom:4px;font-family:var(--font-mono);}
+  .tquiz-item{margin-bottom:18px;}
+  .tquiz-q{font-size:13px;font-weight:600;margin-bottom:10px;line-height:1.5;font-family:var(--font-body);}
+  .tquiz-q .qnum{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent3);color:#fff;font-size:10px;font-weight:700;margin-right:6px;font-family:var(--font-mono);}
+  .tquiz-opts{display:flex;flex-direction:column;gap:6px;}
+  .tquiz-opt{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:12px;font-family:var(--font-body);color:var(--text-primary);transition:all var(--transition);background:var(--surface2);}
+  .tquiz-opt:hover{border-color:var(--accent3);background:var(--accent3-light);color:var(--accent3);}
+  .tquiz-opt.selected-wrong{border-color:#e53935;background:#ffebee;color:#c62828;}
+  .tquiz-opt.show-correct{border-color:var(--accent2);background:var(--accent2-light);color:var(--accent2);}
+  .tquiz-opt .opt-l{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;font-family:var(--font-mono);}
+  .tquiz-divider{border:none;border-top:1px dashed var(--border);margin:16px 0;}
+  .tquiz-submit-wrap{margin-top:4px;padding:12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);}
+  .tquiz-submit-btn{width:100%;padding:10px;background:var(--accent3);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;transition:all var(--transition);}
+  .tquiz-submit-btn:hover{opacity:.88;transform:translateY(-1px);}
+  .tquiz-result{display:none;margin-top:10px;padding:11px;border-radius:7px;text-align:center;font-family:var(--font-mono);font-size:13px;font-weight:700;letter-spacing:.04em;}
+  .tquiz-result.show{display:block;}
+  .tquiz-result.pass{background:var(--accent2-light);color:var(--accent2);border:1px solid var(--accent2);}
+  .tquiz-result.fail{background:#fff3cd;color:#856404;border:1px solid #ffc107;}
+
+  /* TTS bar */
+  .tts-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--bg);border-radius:99px;padding:10px 20px;display:none;align-items:center;gap:12px;box-shadow:var(--shadow-lg);z-index:200;font-size:13px;}
+  .tts-bar.visible{display:flex;}
+  .tts-btn{background:rgba(255,255,255,.15);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;font-size:14px;transition:all .15s;}
+  .tts-btn:hover{background:rgba(255,255,255,.25);}
+  .tts-speed{font-family:var(--font-mono);font-size:12px;opacity:.8;cursor:pointer;padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.25);transition:all .15s;}
+  .tts-speed:hover{background:rgba(255,255,255,.15);}
+
+  /* Focus mode */
+  body.focus-mode .left-sidebar,body.focus-mode .right-zone{opacity:0;pointer-events:none;}
+  body.focus-mode .header-left,body.focus-mode .header-right{opacity:0;pointer-events:none;}
+
+  /* Selection toolbar */
+  .selection-toolbar{position:fixed;background:var(--text-primary);color:var(--bg);border-radius:8px;padding:5px 8px;display:none;gap:4px;z-index:300;box-shadow:var(--shadow-lg);align-items:center;}
+  .selection-toolbar.visible{display:flex;}
+  .sel-btn{padding:4px 9px;border-radius:5px;border:none;cursor:pointer;font-size:11px;font-weight:600;background:rgba(255,255,255,.12);color:inherit;font-family:var(--font-body);transition:all .12s;display:flex;align-items:center;gap:4px;}
+  .sel-btn:hover{background:rgba(255,255,255,.25);}
+  .sel-hl{width:12px;height:12px;border-radius:3px;display:inline-block;}
+
+  /* Settings */
+  .settings-popover{position:fixed;top:calc(var(--header-h) + 8px);right:70px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;min-width:220px;box-shadow:var(--shadow-lg);z-index:400;display:none;}
+  .settings-popover.visible{display:block;}
+  .settings-section{margin-bottom:16px;}
+  .settings-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;font-family:var(--font-mono);}
+  .theme-options{display:flex;gap:6px;}
+  .theme-chip{flex:1;padding:7px 4px;border-radius:7px;border:2px solid var(--border);font-size:11px;cursor:pointer;text-align:center;font-family:var(--font-body);font-weight:500;color:var(--text-secondary);background:var(--surface2);transition:all var(--transition);}
+  .theme-chip:hover,.theme-chip.active{border-color:var(--accent);color:var(--accent);}
+  .font-size-ctrl{display:flex;align-items:center;gap:10px;}
+  .font-size-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text-primary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all var(--transition);font-family:var(--font-body);}
+  .font-size-btn:hover{background:var(--accent-light);color:var(--accent);}
+  .font-size-val{flex:1;text-align:center;font-size:13px;font-family:var(--font-mono);color:var(--text-secondary);}
+
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <div class="header-left">
+    <button class="back-btn" onclick="toggleLeftSidebar()">☰</button>
+    <button class="back-btn">← 返回</button>
+    <div class="course-title"><strong>語文與閱讀素養</strong> ／ 第三章：敘事與論述</div>
+  </div>
+  <div class="header-center">
+    <div class="progress-label">已完成 30%・剩餘閱讀時間約 <strong>8 分鐘</strong></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" id="ttsToggleBtn" title="文字轉語音" onclick="toggleTTS()">🔊</button>
+    <div class="divider-v"></div>
+    <button class="icon-btn" id="settingsBtn" title="閱讀設定" onclick="toggleSettings()">⚙️</button>
+    <button class="icon-btn" id="focusBtn" title="專注模式" onclick="toggleFocus()">◻</button>
+  </div>
+</header>
+
+<div class="settings-popover" id="settingsPopover">
+  <div class="settings-section">
+    <div class="settings-label">背景主題</div>
+    <div class="theme-options">
+      <div class="theme-chip active" onclick="setTheme('light',this)">☀ 淺色</div>
+      <div class="theme-chip" onclick="setTheme('dark',this)">🌙 深色</div>
+      <div class="theme-chip" onclick="setTheme('eye',this)">🌿 護眼</div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">字體大小</div>
+    <div class="font-size-ctrl">
+      <button class="font-size-btn" onclick="changeFontSize(-1)">A−</button>
+      <span class="font-size-val" id="fontSizeVal">17px</span>
+      <button class="font-size-btn" onclick="changeFontSize(1)">A+</button>
+    </div>
+  </div>
+  <div class="settings-section" style="margin-bottom:0">
+    <div class="settings-label">行距</div>
+    <div class="font-size-ctrl">
+      <button class="font-size-btn" onclick="changeLineHeight(-0.1)">−</button>
+      <span class="font-size-val" id="lineHeightVal">1.75</span>
+      <button class="font-size-btn" onclick="changeLineHeight(0.1)">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-layout">
+
+  <!-- LEFT TOC (smaller) -->
+  <aside class="left-sidebar" id="leftSidebar">
+    <div class="sidebar-header">目錄</div>
+    <div class="toc-list">
+      <div class="toc-item done"><span class="status">✓</span> 第一章：閱讀策略概論</div>
+      <div class="toc-item done toc-sub"><span class="status">✓</span> 1-1 預測與推論</div>
+      <div class="toc-item done toc-sub"><span class="status">✓</span> 1-2 主旨與細節</div>
+      <div class="toc-item done"><span class="status">✓</span> 第二章：文體認識</div>
+      <div class="toc-item active"><span class="status">▶</span> 第三章：敘事與論述</div>
+      <div class="toc-item toc-sub"><span class="status">○</span> 3-1 敘事文的要素</div>
+      <div class="toc-item toc-sub"><span class="status">○</span> 3-2 論述文的結構</div>
+      <div class="toc-item toc-sub"><span class="status">○</span> 3-3 論點與佐證</div>
+      <div class="toc-item"><span class="status">○</span> 第四章：批判性思考</div>
+      <div class="toc-item"><span class="status">○</span> 第五章：摘要與整合</div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content-area" id="contentArea" onscroll="updateProgress()">
+    <div class="article-wrap">
+      <div class="article-meta">
+        <span class="tag tag-chapter">Chapter 3</span>
+        <span class="tag tag-reading">閱讀素材</span>
+        <span class="read-time">⏱ 約 12 分鐘</span>
+      </div>
+      <h1 class="article-title">敘事與論述：從故事到說理的藝術</h1>
+      <p class="article-subtitle">透過理解文章的基礎結構，我們能更有效地閱讀、分析與創作各種類型的文章。</p>
+      <hr class="article-divider">
+      <div class="article-body" id="articleBody">
+        <h2>一、什麼是敘事？</h2>
+        <p>敘事，簡而言之，就是「說故事」。一篇敘事文通常包含幾個核心要素：<span class="hl-yellow">人物（Who）、時間（When）、地點（Where）、事件（What）</span>，以及這一切如何隨著時間展開。無論是一篇日記、一部小說，還是一則新聞報導，都具有不同程度的敘事性。</p>
+        <p>優秀的敘事者懂得運用<span class="tooltip-wrap"><span class="tooltip-trigger" tabindex="0">「視角」</span><div class="tooltip-popup">📖 視角（Point of View）<br>敘事者講述故事所採用的角度與立場。常見有第一人稱（我）、第三人稱（他/她）等，影響讀者對故事的認同感與理解。</div></span>來引導讀者的情緒。第一人稱視角讓讀者貼近主角的內心世界，而第三人稱全知視角則賦予作者更廣闊的敘事空間。</p>
+        <div class="media-embed">
+          <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=640&q=80&auto=format" alt="書本與閱讀">
+          <div class="media-caption">圖1｜敘事結構如同地圖，引導讀者在故事的時空中穿梭。</div>
+        </div>
+        <p>在閱讀敘事文時，我們應特別留意<span class="hl-blue">故事的轉折點</span>——那個改變一切的時刻。轉折點往往是作者想要傳遞的核心訊息所在，也是理解整篇文章「意義」的關鍵所在。</p>
+        <div class="quiz-card">
+          <div class="quiz-header"><span>📝</span> 段落檢核點 1／2</div>
+          <div class="quiz-body">
+            <div class="quiz-question">根據上文，下列何者「不是」敘事文的核心要素？</div>
+            <div class="quiz-options" id="quiz1">
+              <div class="quiz-option" onclick="selectOption(this,'quiz1',false)"><span class="opt-label">A</span> 人物（Who）</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz1',false)"><span class="opt-label">B</span> 時間（When）</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz1',true)"><span class="opt-label">C</span> 論點（Argument）</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz1',false)"><span class="opt-label">D</span> 地點（Where）</div>
+            </div>
+          </div>
+        </div>
+        <h2>二、論述文的核心邏輯</h2>
+        <p>不同於敘事文的感性鋪陳，論述文以「說服讀者接受某個觀點」為主要目的。一篇結構完整的論述文通常包含：<span class="hl-green">明確的論點（Thesis）、支持論點的論據（Evidence）、以及回應反駁的論辯（Counter-argument）</span>。</p>
+        <p><span class="tooltip-wrap"><span class="tooltip-trigger" tabindex="0">「論點」</span><div class="tooltip-popup">📖 論點（Thesis）<br>作者對某一議題所提出的核心主張或立場，通常出現在文章的開頭或結尾，是整篇論述文的靈魂所在。</div></span>是論述文的靈魂。「政府應立法禁止一次性塑膠用品」是一個可以被討論和辯駁的論點，而「環境保護很重要」則過於空泛。</p>
+        <p>閱讀論述文時，你的任務是成為一個<span class="hl-yellow">「挑剔的讀者」</span>：不僅理解作者的觀點，更要評估其論據是否充分、邏輯是否嚴謹。</p>
+        <div class="quiz-card">
+          <div class="quiz-header"><span>📝</span> 段落檢核點 2／2</div>
+          <div class="quiz-body">
+            <div class="quiz-question">「政府應立法禁止一次性塑膠用品」作為論點更好的原因是？</div>
+            <div class="quiz-options" id="quiz2">
+              <div class="quiz-option" onclick="selectOption(this,'quiz2',false)"><span class="opt-label">A</span> 句子更短，更容易記憶</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz2',true)"><span class="opt-label">B</span> 具體且可被討論與辯駁</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz2',false)"><span class="opt-label">C</span> 使用了更專業的學術詞彙</div>
+              <div class="quiz-option" onclick="selectOption(this,'quiz2',false)"><span class="opt-label">D</span> 涵蓋的議題範圍更廣泛</div>
+            </div>
+          </div>
+        </div>
+        <h2>三、從閱讀到寫作的遷移</h2>
+        <p>理解了敘事與論述的結構之後，下一步是將這些認識應用到你自己的寫作中。每當你提起筆，先問自己：<em>我要寫的是一個故事，還是一個論點？</em></p>
+        <p style="margin-bottom:60px">優秀的寫作者往往能靈活地在兩種文體間穿梭——用故事來開啟一篇論述，或用論點來昇華一個敘事。這種文體融合的能力，正是現代閱讀與寫作素養的最高境界。</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT ZONE -->
+  <div class="right-zone" id="rightZone">
+
+    <!-- Sliding Drawer -->
+    <div class="right-drawer" id="rightDrawer">
+      <div class="drawer-inner">
+
+        <!-- Notes header -->
+        <div id="dh-notes" class="drawer-header" style="display:none">
+          <span style="font-size:15px">📝</span>
+          <span class="drawer-title">我的筆記</span>
+          <button class="drawer-close" onclick="closeDrawer()">✕</button>
+        </div>
+        <div class="drawer-panel" id="panel-notes">
+          <div class="note-item">
+            <div class="note-ref"><span class="dot" style="background:var(--highlight-yellow)"></span>人物、時間、地點、事件</div>
+            <div class="note-content">敘事四要素，分析文章時要一一對應！</div>
+          </div>
+          <div class="note-item">
+            <div class="note-ref"><span class="dot" style="background:var(--highlight-blue)"></span>故事的轉折點</div>
+            <div class="note-content">轉折點 = 核心訊息。讀到「但是」「然而」「沒想到」要特別注意。</div>
+          </div>
+          <div class="add-note-area">
+            <textarea placeholder="選取文字後新增筆記，或直接在此輸入..."></textarea>
+            <div class="add-note-footer">
+              <span class="color-dot active" style="background:var(--highlight-yellow)" onclick="setNoteColor(this)"></span>
+              <span class="color-dot" style="background:var(--highlight-blue)" onclick="setNoteColor(this)"></span>
+              <span class="color-dot" style="background:var(--highlight-green)" onclick="setNoteColor(this)"></span>
+              <button class="save-note-btn">儲存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discuss header -->
+        <div id="dh-discuss" class="drawer-header" style="display:none">
+          <span style="font-size:15px">💬</span>
+          <span class="drawer-title">同儕討論</span>
+          <button class="drawer-close" onclick="closeDrawer()">✕</button>
+        </div>
+        <div class="drawer-panel" id="panel-discuss">
+          <div class="discussion-item">
+            <div class="disc-header"><div class="disc-avatar">陳</div><div class="disc-name">陳同學</div><div class="disc-time">2 小時前</div></div>
+            <div class="disc-text">「可以被辯駁」這個標準很關鍵！之前寫作文都只是在陳述事實，原來那不算論點 😅</div>
+          </div>
+          <div class="discussion-item">
+            <div class="disc-header"><div class="disc-avatar" style="background:var(--accent2)">林</div><div class="disc-name">林同學</div><div class="disc-time">1 小時前</div></div>
+            <div class="disc-text">第一個檢核題我選錯了，這種題目讓我更仔細讀文章了！</div>
+          </div>
+          <div class="add-note-area">
+            <textarea placeholder="加入討論..."></textarea>
+            <div class="add-note-footer"><button class="save-note-btn">發送</button></div>
+          </div>
+        </div>
+
+        <!-- Quiz header -->
+        <div id="dh-quiz" class="drawer-header" style="display:none">
+          <span style="font-size:15px">🏆</span>
+          <span class="drawer-title">Chapter 3 總測驗</span>
+          <button class="drawer-close" onclick="closeDrawer()">✕</button>
+        </div>
+        <div class="drawer-panel" id="panel-quiz">
+          <div class="tquiz-intro">
+            <strong>綜合測驗 · 4 題</strong>
+            完成本章閱讀後，挑戰以下綜合測驗，確認你對「敘事與論述」的掌握程度。
+          </div>
+          <div class="tquiz-item">
+            <div class="tquiz-q"><span class="qnum">1</span>下列哪個選項最能描述「論點」（Thesis）的特性？</div>
+            <div class="tquiz-opts" id="tq1">
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq1',false)"><span class="opt-l">A</span> 客觀陳述已知的事實</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq1',true)"><span class="opt-l">B</span> 可被質疑與辯駁的明確立場</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq1',false)"><span class="opt-l">C</span> 文章結尾的總結語</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq1',false)"><span class="opt-l">D</span> 故事中的轉折情節</div>
+            </div>
+          </div>
+          <hr class="tquiz-divider">
+          <div class="tquiz-item">
+            <div class="tquiz-q"><span class="qnum">2</span>敘事文「轉折點」最主要的功能是？</div>
+            <div class="tquiz-opts" id="tq2">
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq2',false)"><span class="opt-l">A</span> 介紹故事的主要人物</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq2',false)"><span class="opt-l">B</span> 提供背景時間與地點</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq2',true)"><span class="opt-l">C</span> 傳遞作者想表達的核心訊息</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq2',false)"><span class="opt-l">D</span> 列出文章的參考來源</div>
+            </div>
+          </div>
+          <hr class="tquiz-divider">
+          <div class="tquiz-item">
+            <div class="tquiz-q"><span class="qnum">3</span>一篇完整論述文通常「不包含」哪個元素？</div>
+            <div class="tquiz-opts" id="tq3">
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq3',false)"><span class="opt-l">A</span> 論點（Thesis）</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq3',false)"><span class="opt-l">B</span> 論據（Evidence）</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq3',true)"><span class="opt-l">C</span> 情節（Plot）</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq3',false)"><span class="opt-l">D</span> 論辯（Counter-argument）</div>
+            </div>
+          </div>
+          <hr class="tquiz-divider">
+          <div class="tquiz-item">
+            <div class="tquiz-q"><span class="qnum">4</span>「第一人稱視角」相較於「第三人稱全知視角」的主要優勢是？</div>
+            <div class="tquiz-opts" id="tq4">
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq4',true)"><span class="opt-l">A</span> 讓讀者更貼近主角的內心世界</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq4',false)"><span class="opt-l">B</span> 提供更廣闊的敘事空間</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq4',false)"><span class="opt-l">C</span> 可同時呈現多個角色的想法</div>
+              <div class="tquiz-opt" onclick="tqSelect(this,'tq4',false)"><span class="opt-l">D</span> 適合描述大規模歷史事件</div>
+            </div>
+          </div>
+          <div class="tquiz-submit-wrap">
+            <button class="tquiz-submit-btn" onclick="submitTotalQuiz()">提交答案 →</button>
+            <div class="tquiz-result" id="tquizResult"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Icon Rail -->
+    <div class="right-rail">
+      <button class="rail-btn" id="rail-notes" onclick="toggleDrawer('notes')" title="筆記">
+        <span>📝</span><span class="rail-label">筆記</span>
+        <span class="rail-badge"></span>
+      </button>
+      <button class="rail-btn" id="rail-discuss" onclick="toggleDrawer('discuss')" title="討論">
+        <span>💬</span><span class="rail-label">討論</span>
+      </button>
+      <div class="rail-divider"></div>
+      <button class="rail-btn" id="rail-quiz" onclick="toggleDrawer('quiz')" title="總測驗">
+        <span>🏆</span><span class="rail-label">測驗</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- SELECTION TOOLBAR -->
+<div class="selection-toolbar" id="selToolbar">
+  <button class="sel-btn" onclick="highlightSelection()"><span class="sel-hl" style="background:var(--highlight-yellow)"></span> 畫線</button>
+  <button class="sel-btn" onclick="highlightSelection()"><span class="sel-hl" style="background:var(--highlight-blue)"></span></button>
+  <button class="sel-btn" onclick="highlightSelection()"><span class="sel-hl" style="background:var(--highlight-green)"></span></button>
+  <button class="sel-btn" onclick="openNoteFromSel()">📝 筆記</button>
+  <button class="sel-btn" onclick="closeToolbar()">📖 查字典</button>
+</div>
+
+<!-- TTS BAR -->
+<div class="tts-bar" id="ttsBar">
+  <button class="tts-btn" onclick="ttsAction('prev')">⏮</button>
+  <button class="tts-btn" id="ttsPlayBtn" onclick="ttsAction('play')">▶</button>
+  <button class="tts-btn" onclick="ttsAction('next')">⏭</button>
+  <span style="font-size:13px;opacity:.7;font-family:var(--font-mono)">第 3 段 / 共 7 段</span>
+  <div class="tts-speed" onclick="cycleSpeed()" id="ttsSpeed">1.0×</div>
+  <button class="tts-btn" onclick="toggleTTS()" style="margin-left:4px;opacity:.6;font-size:11px">✕</button>
+</div>
+
+<script>
+let fontSize=17,lineHeight=1.75,leftOpen=true;
+let ttsVisible=false,focusMode=false,settingsOpen=false;
+let ttsPlaying=false,ttsSpeedIdx=1;
+const ttsSpeeds=['0.75×','1.0×','1.25×','1.5×','2.0×'];
+let activePanel=null;
+let tqAnswers={};
+
+function updateProgress(){
+  const el=document.getElementById('contentArea');
+  const c=Math.min(100,Math.max(0,Math.round(el.scrollTop/(el.scrollHeight-el.clientHeight)*100)));
+  document.querySelector('.progress-bar-fill').style.width=(c||30)+'%';
+  const mins=Math.max(1,Math.round(8*(1-c/100)));
+  document.querySelector('.progress-label').innerHTML=`已完成 ${c||30}%・剩餘閱讀時間約 <strong>${mins} 分鐘</strong>`;
+}
+function toggleLeftSidebar(){leftOpen=!leftOpen;document.getElementById('leftSidebar').classList.toggle('collapsed',!leftOpen);}
+function setTheme(t,el){document.body.setAttribute('data-theme',t);document.querySelectorAll('.theme-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+function changeFontSize(d){fontSize=Math.max(13,Math.min(22,fontSize+d));document.getElementById('articleBody').style.fontSize=fontSize+'px';document.getElementById('fontSizeVal').textContent=fontSize+'px';}
+function changeLineHeight(d){lineHeight=Math.round((lineHeight+d)*10)/10;lineHeight=Math.max(1.2,Math.min(2.4,lineHeight));document.getElementById('articleBody').style.lineHeight=lineHeight;document.getElementById('lineHeightVal').textContent=lineHeight.toFixed(1);}
+function toggleSettings(){settingsOpen=!settingsOpen;document.getElementById('settingsPopover').classList.toggle('visible',settingsOpen);document.getElementById('settingsBtn').classList.toggle('active',settingsOpen);}
+function toggleFocus(){focusMode=!focusMode;document.body.classList.toggle('focus-mode',focusMode);document.getElementById('focusBtn').classList.toggle('active',focusMode);document.getElementById('focusBtn').textContent=focusMode?'⊙':'◻';}
+function toggleTTS(){ttsVisible=!ttsVisible;document.getElementById('ttsBar').classList.toggle('visible',ttsVisible);document.getElementById('ttsToggleBtn').classList.toggle('active',ttsVisible);if(!ttsVisible)ttsPlaying=false;}
+function ttsAction(a){if(a==='play'){ttsPlaying=!ttsPlaying;document.getElementById('ttsPlayBtn').textContent=ttsPlaying?'⏸':'▶';}}
+function cycleSpeed(){ttsSpeedIdx=(ttsSpeedIdx+1)%ttsSpeeds.length;document.getElementById('ttsSpeed').textContent=ttsSpeeds[ttsSpeedIdx];}
+
+// Drawer
+const HEADERS={'notes':'dh-notes','discuss':'dh-discuss','quiz':'dh-quiz'};
+function toggleDrawer(panel){
+  if(activePanel===panel){closeDrawer();return;}
+  document.querySelectorAll('.drawer-panel').forEach(p=>p.classList.remove('active'));
+  Object.values(HEADERS).forEach(id=>document.getElementById(id).style.display='none');
+  document.querySelectorAll('.rail-btn').forEach(b=>b.classList.remove('active','active-quiz'));
+  activePanel=panel;
+  document.getElementById('panel-'+panel).classList.add('active');
+  document.getElementById(HEADERS[panel]).style.display='flex';
+  document.getElementById('rightDrawer').classList.add('open');
+  const rb=document.getElementById('rail-'+panel);
+  rb.classList.add(panel==='quiz'?'active-quiz':'active');
+}
+function closeDrawer(){
+  activePanel=null;
+  document.getElementById('rightDrawer').classList.remove('open');
+  document.querySelectorAll('.rail-btn').forEach(b=>b.classList.remove('active','active-quiz'));
+  document.querySelectorAll('.drawer-panel').forEach(p=>p.classList.remove('active'));
+  Object.values(HEADERS).forEach(id=>document.getElementById(id).style.display='none');
+}
+
+// Inline quiz
+function selectOption(el,qId,isCorrect){
+  const opts=document.querySelectorAll('#'+qId+' .quiz-option');
+  opts.forEach(o=>{o.classList.remove('selected','correct');o.style.pointerEvents='none';});
+  el.classList.add(isCorrect?'correct':'selected');
+  if(!isCorrect){setTimeout(()=>{opts.forEach(o=>{if(o.getAttribute('onclick')?.includes('true'))o.classList.add('correct');});},400);}
+}
+
+// Total quiz
+function tqSelect(el,qId,isCorrect){
+  const opts=document.querySelectorAll('#'+qId+' .tquiz-opt');
+  opts.forEach(o=>{o.classList.remove('selected-wrong','show-correct');o.style.pointerEvents='';});
+  tqAnswers[qId]=isCorrect;
+  el.classList.add(isCorrect?'show-correct':'selected-wrong');
+  if(!isCorrect){opts.forEach(o=>{if(o.getAttribute('onclick')?.includes('true'))o.classList.add('show-correct');});}
+  opts.forEach(o=>o.style.pointerEvents='none');
+}
+function submitTotalQuiz(){
+  const total=4,answered=Object.keys(tqAnswers).length,correct=Object.values(tqAnswers).filter(Boolean).length;
+  const result=document.getElementById('tquizResult');
+  if(answered<total){result.className='tquiz-result show fail';result.textContent='⚠ 請先完成全部 '+total+' 題再提交';return;}
+  const pct=Math.round(correct/total*100);
+  if(pct>=75){result.className='tquiz-result show pass';result.textContent='🎉 通過！答對 '+correct+'／'+total+' 題（'+pct+'%）';}
+  else{result.className='tquiz-result show fail';result.textContent='📖 再加油！答對 '+correct+'／'+total+' 題（'+pct+'%），建議複習後重試';}
+}
+
+// Selection toolbar
+document.addEventListener('mouseup',(e)=>{
+  const toolbar=document.getElementById('selToolbar');
+  const sel=window.getSelection();
+  if(sel&&sel.toString().trim().length>2){
+    const rect=sel.getRangeAt(0).getBoundingClientRect();
+    toolbar.style.left=(rect.left+rect.width/2-130)+'px';
+    toolbar.style.top=(rect.top-48+window.scrollY)+'px';
+    toolbar.classList.add('visible');
+  }else{if(!toolbar.contains(e.target))toolbar.classList.remove('visible');}
+});
+function highlightSelection(){document.getElementById('selToolbar').classList.remove('visible');window.getSelection()?.removeAllRanges();}
+function openNoteFromSel(){document.getElementById('selToolbar').classList.remove('visible');toggleDrawer('notes');setTimeout(()=>document.querySelector('#panel-notes textarea')?.focus(),300);}
+function closeToolbar(){document.getElementById('selToolbar').classList.remove('visible');}
+function setNoteColor(el){document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));el.classList.add('active');}
+
+// Close settings outside
+document.addEventListener('click',(e)=>{
+  if(settingsOpen&&!document.getElementById('settingsPopover').contains(e.target)&&!document.getElementById('settingsBtn').contains(e.target)){
+    settingsOpen=false;document.getElementById('settingsPopover').classList.remove('visible');document.getElementById('settingsBtn').classList.remove('active');
+  }
+});
+</script>
+</body>
+</html>
